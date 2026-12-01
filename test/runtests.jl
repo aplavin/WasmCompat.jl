@@ -43,6 +43,15 @@ end
         @test LibGit2Ext isa Module
     end
 
+    # Julia's loader does not precompile a module whose source has this text (prose included) when loading it
+    @testset "no source reads as precompilation disabled" begin
+        root = dirname(@__DIR__)
+        files = [joinpath(dir, f) for d in ("src", "ext") for (dir, _, fs) in walkdir(joinpath(root, d)) for f in fs
+                 if endswith(f, ".jl")]
+        @test !isempty(files)
+        @test filter(f -> occursin(r"\b__precompile__\(\s*false\s*\)", read(f, String)), files) == String[]
+    end
+
     @testset "TOML: typed printer = TOML.print" begin
         typed(d; sorted = false, by = identity, inline_tables = IdSet{Dict{String}}(), f = identity) =
             sprint(io -> TOMLExt.print_table(f, io, d, String[], 0, true, sorted, inline_tables, by))

@@ -1,3 +1,5 @@
+# (no text of a `__precompile__` call with `false`, not even in prose: Julia's loader then does not precompile this
+# module when it loads it, and each package or extension precompiled in that session with this module loaded fails to)
 """
     WasmCompatBaseExt
 
@@ -7,7 +9,8 @@ asking for them, and that WasmCodegen does not compile. Loaded with WasmCodegen 
 - **`Base.generating_output()`** asks the runtime whether the process is writing a code cache
   (`ccall(:jl_generating_output)`, which WasmCodegen does not compile). A compiled program never
   is: `false`. Among others, `Base.OncePerProcess`'s initializer reaches it through
-  `__precompile__(false)`, so every first call of a `OncePerProcess` value trapped.
+  `__precompile__` (asked whether the module may not be precompiled), so every first call of a
+  `OncePerProcess` value trapped.
 """
 module WasmCompatBaseExt
 
